@@ -13,12 +13,12 @@
     // Link de pago de Mercado Pago (se crea en la app de MP)
     linkMercadoPago: '',
     // Ej: ["Las Condes", "Vitacura", "Lo Barnechea"]
-    comunas: [],
+    comunas: ['La Reina', 'Las Condes', 'Vitacura', 'Lo Barnechea', 'Huechuraba', 'Chicureo (Colina)'],
     // Texto corto para la franja de la portada. Ej: "Santiago oriente"
-    zonaCorta: '',
+    zonaCorta: 'Sector oriente de Santiago y regiones',
     // Ej: "Lunes a sábado, 9:00 a 19:00"
-    horario: '',
-    transferencia: { nombre: '', rut: '', banco: '', tipo: '', cuenta: '' }
+    horario: ''
+    // Los datos de transferencia NO se muestran en la web: se envían por WhatsApp.
   };
 
   function safe(fn, name) {
@@ -38,9 +38,9 @@
   function initConfig() {
     var derived = {
       comunasTexto: CONFIG.comunas.length
-        ? 'Trabajamos en ' + CONFIG.comunas.slice(0, -1).join(', ') +
+        ? 'Trabajamos en el sector oriente de Santiago: ' + CONFIG.comunas.slice(0, -1).join(', ') +
           (CONFIG.comunas.length > 1 ? ' y ' : '') + CONFIG.comunas[CONFIG.comunas.length - 1] +
-          '. Si su comuna no está en la lista, escríbanos igual.'
+          '. También vamos a otras regiones; escríbenos para evaluarlo.'
         : ''
     };
     document.querySelectorAll('[data-cfg]').forEach(function (el) {
