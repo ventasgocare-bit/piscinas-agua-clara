@@ -453,8 +453,11 @@ footer.site h3{font-size:13px;letter-spacing:.2em;text-transform:uppercase;font-
 .pnl-more{font:500 13px/1 var(--disp);letter-spacing:.16em;text-transform:uppercase;color:#fff;border-bottom:1px solid #fff9;justify-self:start;padding-bottom:6px;margin-top:6px}
 .pnl.on .pnl-d,.pnl.on .pnl-more{opacity:1;max-height:8em;transform:none;transition-delay:.25s}
 @media(max-width:860px){
-  .pnls{flex-direction:column;height:auto}
-  .pnl,.pnl.on{flex:none;height:min(58vw,300px)}
+  .pnls-sec{padding:16px 0 4px;background:#fff}
+  .pnls{height:auto;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:16px;padding:0 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .pnls::-webkit-scrollbar{display:none}
+  .pnl,.pnl.on{flex:0 0 82%;height:min(104vw,420px);scroll-snap-align:start}
+  .pnl img,.pnl.on img{transform:none}
   .pnl .pnl-d,.pnl .pnl-more{opacity:1;max-height:8em;transform:none}
   .pnl-t{left:18px;right:18px;bottom:18px;gap:6px}
   .pnl-d{font-size:15px}
