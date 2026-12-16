@@ -13,7 +13,7 @@
     // Link de pago de Mercado Pago (se crea en la app de MP)
     linkMercadoPago: '',
     // Ej: ["Las Condes", "Vitacura", "Lo Barnechea"]
-    comunas: ['La Reina', 'Las Condes', 'Vitacura', 'Lo Barnechea', 'Huechuraba', 'Chicureo (Colina)'],
+    comunas: ['La Reina', 'Las Condes', 'Vitacura', 'Lo Barnechea', 'Huechuraba', 'Chicureo'],
     // Texto corto para la franja de la portada. Ej: "Santiago oriente"
     zonaCorta: 'Sector oriente de Santiago y regiones',
     // Ej: "Lunes a sábado, 9:00 a 19:00"
@@ -234,19 +234,71 @@
   }
 
 
+  // Colores Diamond Brite: textura de áridos dibujada (sin agua) y la misma bajo el agua.
+  // base: color del cemento; g: granos [color, peso]; agua: tono con agua.
+  var DB = {
+    'super-blue':  { base: '#d9e1e6', g: [['#2b5ea6', 5], ['#79a6d6', 4], ['#ffffff', 4], ['#1c2d48', 2], ['#9aaebf', 3]], agua: '#2a86cc' },
+    'french-gray': { base: '#b4b8ba', g: [['#26292b', 5], ['#ffffff', 3], ['#6c7175', 4], ['#8f9497', 3]], agua: '#2c4f69' },
+    'cool-blue':   { base: '#eaeef0', g: [['#5b8ecb', 5], ['#a8c5e6', 4], ['#ffffff', 3], ['#2b4d7a', 1]], agua: '#68aee2' },
+    'onyx':        { base: '#1b1b1d', g: [['#56565b', 5], ['#9d9da3', 3], ['#e6e6e8', 2], ['#000000', 3]], agua: '#0c141e' },
+    'tahoe-blue':  { base: '#86acd8', g: [['#1d4d98', 5], ['#d7e4f2', 3], ['#3a6cb6', 4], ['#ffffff', 2]], agua: '#1958a6' },
+    'marlin-blue': { base: '#e6ecea', g: [['#178a84', 5], ['#0c5c58', 3], ['#ffffff', 3], ['#68bab2', 4]], agua: '#1a9896' }
+  };
+  function dbRand(seed) { return function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
+  function dbSeco(cv, c, seed) {
+    var x = cv.getContext('2d'), w = cv.width, h = cv.height, rnd = dbRand(seed || 7);
+    x.fillStyle = c.base; x.fillRect(0, 0, w, h);
+    var tot = 0; c.g.forEach(function (g) { tot += g[1]; });
+    var n = Math.round(w * h / 38), s = w / 1400;
+    for (var i = 0; i < n; i++) {
+      var r = rnd() * tot, k = 0; while (r > c.g[k][1]) { r -= c.g[k][1]; k++; }
+      var big = rnd() < 0.08, rad = (big ? 2.2 + rnd() * 2.4 : 0.6 + rnd() * 1.5) * Math.max(s, 0.35);
+      x.globalAlpha = 0.55 + rnd() * 0.45; x.fillStyle = c.g[k][0];
+      x.beginPath(); x.ellipse(rnd() * w, rnd() * h, rad, rad * (0.6 + rnd() * 0.4), rnd() * 3.14, 0, 6.283); x.fill();
+    }
+    x.globalAlpha = 1;
+  }
+  function dbAgua(cv, seco, c) {
+    var x = cv.getContext('2d'), w = cv.width, h = cv.height;
+    x.drawImage(seco, 0, 0);
+    x.globalCompositeOperation = 'multiply'; x.fillStyle = c.agua; x.fillRect(0, 0, w, h);
+    x.globalCompositeOperation = 'source-over'; x.globalAlpha = 0.28; x.fillRect(0, 0, w, h);
+    // Reflejos del sol en el fondo (cáusticas), dibujados en baja resolución y suavizados.
+    var cw = 700, ch = Math.round(700 * h / w), t = document.createElement('canvas'); t.width = cw; t.height = ch;
+    var tx = t.getContext('2d'), im = tx.createImageData(cw, ch);
+    for (var j = 0; j < ch; j++) for (var i = 0; i < cw; i++) {
+      var a = Math.sin(i * 0.083 + 2.6 * Math.sin(j * 0.061 + Math.sin(i * 0.027))) + Math.sin(j * 0.097 + 2.2 * Math.sin(i * 0.071 + 1.3)) + Math.sin((i - j) * 0.052 + 1.7 * Math.sin((i + j) * 0.031));
+      var v = Math.pow(1 - Math.abs(a / 3), 22), p = (j * cw + i) * 4;
+      im.data[p] = im.data[p + 1] = im.data[p + 2] = 255; im.data[p + 3] = Math.min(255, v * 230);
+    }
+    tx.putImageData(im, 0, 0);
+    x.globalAlpha = 0.38; x.globalCompositeOperation = 'screen'; x.imageSmoothingQuality = 'high';
+    x.drawImage(t, 0, 0, w, h);
+    x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+    var gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,255,255,.10)'); gr.addColorStop(1, 'rgba(0,0,0,.18)');
+    x.fillStyle = gr; x.fillRect(0, 0, w, h);
+  }
   function initRevColores() {
     document.querySelectorAll('.revc').forEach(function (sec) {
-      var seco = sec.querySelector('.revc-seco'), agua = sec.querySelector('.revc-agua');
-      sec.querySelectorAll('[data-rev]').forEach(function (b) {
+      var box = sec.querySelector('[data-dbbox]');
+      if (!box || !box.querySelector('canvas').getContext) return;
+      var seco = box.querySelector('.db-seco'), agua = box.querySelector('.db-agua'), name = sec.querySelector('.db-name');
+      function show(b) {
+        var c = DB[b.dataset.db]; if (!c) return;
+        dbSeco(seco, c, 11); dbAgua(agua, seco, c);
+        name.innerHTML = '<b>' + b.textContent.trim() + '</b> <span>' + b.dataset.tono + '</span>';
+      }
+      sec.querySelectorAll('[data-db]').forEach(function (b) {
+        var chip = b.querySelector('.db-chip'), c = DB[b.dataset.db];
+        if (chip && c) dbSeco(chip, c, 3);
         b.addEventListener('click', function () {
-          sec.querySelectorAll('[data-rev]').forEach(function (x) {
+          sec.querySelectorAll('[data-db]').forEach(function (x) {
             x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
           });
-          var k = b.dataset.rev, n = b.textContent.trim();
-          seco.src = 'assets/img/rev-' + k + '-vacia.webp'; seco.alt = 'Piscina vacía con revestimiento ' + n.toLowerCase();
-          agua.src = 'assets/img/cfg/aerea-' + k + '-gris.webp'; agua.alt = 'Piscina llena con revestimiento ' + n.toLowerCase();
+          show(b);
         });
       });
+      show(sec.querySelector('[data-db].on') || sec.querySelector('[data-db]'));
     });
   }
 
