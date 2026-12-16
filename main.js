@@ -184,6 +184,18 @@
     });
   }
 
+  // Paneles de servicios de la portada: se abre el que tiene el mouse o el foco.
+  function initPaneles() {
+    document.querySelectorAll('.pnls').forEach(function (box) {
+      var ps = box.querySelectorAll('.pnl');
+      function open(p) { ps.forEach(function (x) { x.classList.toggle('on', x === p); }); }
+      ps.forEach(function (p) {
+        p.addEventListener('mouseenter', function () { open(p); });
+        p.addEventListener('focus', function () { open(p); });
+      });
+    });
+  }
+
   function initCotizador() {
     var form = document.getElementById('form-cot');
     if (!form) return;
@@ -360,6 +372,7 @@
     safe(initResumen, 'resumen');
     safe(initAntesDespues, 'antes-despues');
     safe(initCotizador, 'cotizador');
+    safe(initPaneles, 'paneles');
     safe(initReveal, 'reveal');
   }
 

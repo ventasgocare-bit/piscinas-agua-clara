@@ -432,3 +432,51 @@ footer.site h3{font-size:13px;letter-spacing:.2em;text-transform:uppercase;font-
 .mini:empty{display:none}
 @media(max-width:860px){.extras-in{grid-template-columns:minmax(0,1fr)}.extras-img{aspect-ratio:16/10}}
 @media(max-width:560px){.extras{grid-template-columns:minmax(0,1fr)}}
+
+/* Encabezado a todo el ancho: logo en la orilla izquierda, menú en la derecha (16 dic) */
+.bar .wrap,.top .wrap{max-width:none;padding:0 clamp(20px,2.4vw,40px)}
+
+/* v10 (16 dic): portada corta */
+/* Paneles de servicios: el activo se abre y muestra el texto */
+.pnls{display:flex;gap:3px;height:clamp(420px,64vh,580px);background:#fff}
+.pnl{position:relative;flex:1 1 0;overflow:hidden;color:#fff;text-decoration:none;background:var(--deep);transition:flex-grow .7s cubic-bezier(.2,.7,.2,1)}
+.pnl.on{flex-grow:2.8}
+.pnl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.pnl.on img{transform:scale(1.04)}
+.pnl::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0a1e2c10 30%,#0a1e2ce0);transition:background .5s}
+.pnl:not(.on)::after{background:linear-gradient(180deg,#0a1e2c40 0%,#0a1e2cd0)}
+.pnl-n{position:absolute;top:22px;left:24px;z-index:1;font:400 14px/1 var(--disp);letter-spacing:.2em;color:var(--sky)}
+.pnl-t{position:absolute;left:24px;right:24px;bottom:26px;z-index:1;display:grid;gap:10px}
+.pnl:not(.on) .pnl-t{gap:0}
+.pnl-t b{font:500 clamp(20px,2vw,32px)/1.1 var(--disp)}
+.pnl-d,.pnl-more{max-width:38ch;color:#d8e8f0;font-size:16px;opacity:0;max-height:0;overflow:hidden;transform:translateY(10px);transition:opacity .4s,transform .5s,max-height .5s}
+.pnl-more{font:500 13px/1 var(--disp);letter-spacing:.16em;text-transform:uppercase;color:#fff;border-bottom:1px solid #fff9;justify-self:start;padding-bottom:6px;margin-top:6px}
+.pnl.on .pnl-d,.pnl.on .pnl-more{opacity:1;max-height:8em;transform:none;transition-delay:.25s}
+@media(max-width:860px){
+  .pnls{flex-direction:column;height:auto}
+  .pnl,.pnl.on{flex:none;height:min(58vw,300px)}
+  .pnl .pnl-d,.pnl .pnl-more{opacity:1;max-height:8em;transform:none}
+  .pnl-t{left:18px;right:18px;bottom:18px;gap:6px}
+  .pnl-d{font-size:15px}
+}
+
+/* Quiénes somos más corto */
+.intro2-img{aspect-ratio:5/4}
+.intro2 .cobert{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);font-size:16px}
+.intro2 .cobert b{display:block;font:500 13px/1 var(--disp);letter-spacing:.16em;text-transform:uppercase;color:var(--ink);margin-bottom:8px}
+
+/* Proyectos: cinta de fotos que avanza sola */
+.cinta-sec{padding:clamp(56px,7vw,96px) 0 0}
+.cinta{overflow:hidden}
+.cinta-in{display:flex;gap:6px;width:max-content;animation:cinta 60s linear infinite}
+.cinta:hover .cinta-in{animation-play-state:paused}
+.cinta img{height:clamp(200px,26vw,320px);width:auto;aspect-ratio:4/3;object-fit:cover}
+@keyframes cinta{to{transform:translateX(calc(-50% - 3px))}}
+@media(prefers-reduced-motion:reduce){.cinta-in{animation:none}.cinta{overflow-x:auto}}
+
+/* Contacto y cotizador juntos */
+.cot-in{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:clamp(28px,5vw,72px);align-items:start}
+.cot-in h2{margin:10px 0 24px}
+.cot-in .cot-form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.cot-in .cot-step:first-child{grid-column:1/-1}
+@media(max-width:860px){.cot-in,.cot-in .cot-form{grid-template-columns:minmax(0,1fr)}}
